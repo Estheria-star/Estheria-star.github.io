@@ -46,6 +46,13 @@ def sync_index(t, data, check):
             changes.append(f'zone.{z}.count: {m.group(2)} → {cnt}')
             if not check:
                 t = pat.sub(lambda mm, c=cnt: mm.group(1) + str(c) + mm.group(3), t, count=1)
+        # 英文词典里的同一条（"zone.fun.count": "6 works"）
+        pat_en = re.compile(r'("zone\.' + z + r'\.count":\s*")(\d+)( works?")')
+        m_en = pat_en.search(t)
+        if m_en and int(m_en.group(2)) != cnt:
+            changes.append(f'en zone.{z}.count: {m_en.group(2)} → {cnt}')
+            if not check:
+                t = pat_en.sub(lambda mm, c=cnt: mm.group(1) + str(c) + mm.group(3), t, count=1)
 
     # 全局作品数（多种写法）
     for pat, label in [
@@ -105,6 +112,14 @@ def build_sitemap(data):
         seen.add(u)
         pri = 0.9 if w['id'] == 'map' else 0.8
         items.append((u, pri, 'monthly'))
+
+    # 非作品页（友链等），按 extra_pages 追加
+    for u in data.get('extra_pages', []):
+        u = u.rstrip('/') + '/'
+        if u in seen:
+            continue
+        seen.add(u)
+        items.append((u, 0.6, 'monthly'))
 
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
