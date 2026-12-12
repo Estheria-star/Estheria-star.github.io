@@ -2,7 +2,7 @@
 
 🌐 **在线访问 → https://startian.top/**
 
-> 一个纯前端的个人作品小站：16 个打开即玩的小作品，从「会学习的五子棋 AI」到「数学几何工作台」再到「万物沙盒」，全部单文件、零依赖、（几乎）数据不出本机。
+> 一个纯前端的个人作品小站：19 个打开即玩的小作品，从「会学习的五子棋 AI」到「数学几何工作台」再到「万物沙盒」，全部单文件、零依赖、（几乎）数据不出本机。
 
 ## 站内有什么
 
@@ -24,13 +24,18 @@
 | ⏳ 假加载页 | [startian.top/fake/](https://startian.top/fake/) | 一个非常正经的加载页面。真的。 |
 | ⬡ 六边形维度 | [tujie.startian.top](https://tujie.startian.top/) | 无上限展开的六边形展示器，转一转挺上头 |
 | 😏 整活 · 隐私协议 | [zhenghuo.startian.top](https://zhenghuo.startian.top/) | 认真读完，再点「同意并继续」 |
+| 🎯 小决策 | [startian.top/juece/](https://startian.top/juece/) | 选择困难症转盘：选项自己写，抽过不重复，结果可复制 |
+| 💣 扫雷 | [startian.top/saolei/](https://startian.top/saolei/) | 自定义档位 + 种子分享 + 魔法特效 |
+| 🔮 超位魔法阵 | [startian.top/sigil/](https://startian.top/sigil/) | 六阶段展开的魔法阵，最后来一发无量空处 |
 
 > 另外还有**两个隐藏站点**（地址需要自己找）——去主页连点头像试试看。
+>
+> 🔗 想换友链？去 [startian.top/links/](https://startian.top/links/) 找我。
 
 ## 站点特色
 
 - **🎨 主题系统**：7 套主题（蓝白 / 暗红 / 梦幻紫 / 清新绿 / 温馨粉 / 缤纷彩 / 自定义）+ 隐藏「星夜」（背景是动态无限星空）；一键随机灵感、自定义切换时刻，主题切换带「光晕扩散 / 碎块剥落」转场动画
-- **🏆 跨站成就柜**：cookie（`.startian.top`）跨站共享，86 枚成就；每个作品的成就互相桥接，到访足迹点亮
+- **🏆 跨站成就柜**：cookie（`.startian.top`）跨站共享，92 枚成就；每个作品的成就互相桥接，到访足迹点亮
 - **🌐 全站多语言**：中文 / English，右下角胶囊一键切换，跨站同步（cookie + localStorage），日期数字格式跟随
 - **📮 留言箱**：联系区的反馈卡由 FormSubmit 直转邮箱，欢迎来聊
 - **♿ 细节**：响应式适配手机、尊重 `prefers-reduced-motion`、键盘可达

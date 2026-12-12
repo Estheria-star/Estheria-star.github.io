@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>友情链接 · 想和你换一个门牌 · 星恬的小站</title>
+<meta name="description" content="星恬的小站友情链接页：在这里放上同好站点，也接受友链申请。写清站点名、地址、一句话介绍，审核后上线。">
+<meta name="keywords" content="友情链接,友链,友链申请,独立博客,个人网站,星恬的小站">
+<link rel="canonical" href="https://startian.top/links/">
+<meta property="og:title" content="友情链接 · 想和你换一个门牌">
+<meta property="og:description" content="把小站和你的站点连在一起。欢迎来换友链。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://startian.top/links/">
+<meta property="og:image" content="https://startian.top/avatar.png">
+<link rel="icon" href="/favicon.ico">
+<script>
+/* ==== i18n-kit v1.2 begin ==== */
+/* ══════════════════════════════════════════════════════════
+   🌐 多语言 i18n Kit（startian.top 全站共享 · v1.2 · 2026-10-04）
+   · 语言：zh（默认）/ en；跨站同步 cookie st_lang(.startian.top) + localStorage 兜底
+   · 自动识别：首次访问按 navigator.language（zh 开头 → 中文，其余 → English）
+   · 两种接入模式（可混用）：
+     ① 短语表模式（推荐，低侵入）：I18N.phrase({ '中文原文': 'English', ... })
+        自动扫描文本节点 / title / placeholder / aria-label / alt，动态插入的文本也自动翻译
+     ② 标注模式：data-i18n / data-i18n-html / data-i18n-title / data-i18n-aria / data-i18n-ph / data-i18n-alt
+   · 子树上加 data-i18n-skip 可整体跳过（用户输入内容、ARG 谜题原文等）
+   · API：I18N.t(k[,vars]) · I18N.tOr(k,fb) · I18N.tr(原文) · I18N.set(lang) · I18N.lang()
+          · I18N.phrase(map) · I18N.scan(root) · I18N.apply(root) · I18N.onChange(fn)
+          · I18N.fmtDate(date[,{weekday:true}]) · I18N.fmtNum(n)
+   · 切换入口：固定右下角胶囊（本 Kit 自动注入，无需页面代码）
+   ══════════════════════════════════════════════════════════ */
+var I18N = (function () {
+  'use strict';
+  var LS = 'st_lang';
+  var FALLBACK = 'zh';
+  var lang = FALLBACK;
+  var dict = { zh: {}, en: {} };
+  var phrase = {};      /* 短语表：中文原文（归一化）→ 译文 */
+  var listeners = [];
+  var bd = {};          /* boot data：原文快照等 */
+
+  /* ---- 基础词典（全站通用词条） ---- */
+  dict.zh['common.home'] = '主页';
+  dict.en['common.home'] = 'Home';
+  dict.zh['common.homeTitle'] = '返回星恬的小站主页';
+  dict.en['common.homeTitle'] = "Back to Startian's homepage";
+  dict.zh['common.close'] = '关闭';
+  dict.en['common.close'] = 'Close';
+  dict.zh['common.cancel'] = '取消';
+  dict.en['common.cancel'] = 'Cancel';
+
+  /* ---- 存储与识别 ---- */
+  function norm(v) {
+    v = String(v || '').toLowerCase();
+    if (v.indexOf('zh') === 0) return 'zh';
+    if (v.indexOf('en') === 0) return 'en';
+    return null;
+  }
+  function readCookie() {
+    try { var m = document.cookie.match(/(?:^|;\s*)st_lang=([^;]*)/); return m ? decodeURIComponent(m[1]) : null; }
+    catch (e) { return null; }
+  }
+  function readLS() { try { return localStorage.getItem(LS); } catch (e) { return null; } }
+  function persist(v) {
+    try { localStorage.setItem(LS, v); } catch (e) {}
+    try { document.cookie = 'st_lang=' + encodeURIComponent(v) + ';domain=.startian.top;path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
+  }
+  function detect() {
+    var s = norm(readCookie()) || norm(readLS());
+    if (s) return s;
+    var n = norm(navigator.language || navigator.userLanguage);
+    return n || FALLBACK;
+  }
+
+  /* ---- 文案 ---- */
+  /* tRaw：查词典（当前语言 → zh 兜底），查不到返回 null（= 保持原文） */
+  function tRaw(key) {
+    var v = (dict[lang] && dict[lang][key] != null) ? dict[lang][key] : null;
+    if (v == null) v = (dict[FALLBACK] && dict[FALLBACK][key] != null) ? dict[FALLBACK][key] : null;
+    return v;
+  }
+  function t(key, vars) {
+    var v = tRaw(key);
+    if (v == null) return key;
+    if (vars) v = String(v).replace(/\{(\w+)\}/g, function (m, k) { return (vars[k] != null) ? vars[k] : m; });
+    return v;
+  }
+  /* tOr：查不到时用传入的兜底值（页面 JS 动态文案用这个） */
+  function tOr(key, fallback) {
+    var v = tRaw(key);
+    return (v == null) ? fallback : v;
+  }
+  function add(obj) {
+    if (!obj) return;
+    ['zh', 'en'].forEach(function (k) {
+      if (obj[k]) for (var key in obj[k]) dict[k][key] = obj[k][key];
+    });
+  }
+  /* tr：短语表直译（原文进，译文出；zh 侧原样返回）-JS 动态文案直接用 */
+  function tr(s) {
+    if (lang === 'zh') return s;
+    var v = lookup(normText(s));
+    return (v == null) ? s : v;
+  }
+  function addPhrase(map) {
+    if (!map) return;
+    for (var k in map) { if (map[k] != null) phrase[normText(k)] = String(map[k]); }
+  }
+  /* 规则表：[[/正则/, '替换（可用 $1）'], ...] - 处理「已复习 3」「12 天有记录」这类数字拼接 */
+  var rules = [];
+  function addRules(list) {
+    if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var re = (list[i][0] instanceof RegExp) ? list[i][0] : new RegExp(list[i][0]);
+        rules.push([re, String(list[i][1])]);
+      } catch (e) {}
+    }
+  }
+  function lookup(t) {
+    var v = phrase[t];
+    if (v != null) return v;
+    for (var i = 0; i < rules.length; i++) {
+      try { if (rules[i][0].test(t)) return t.replace(rules[i][0], rules[i][1]); } catch (e) {}
+    }
+    return null;
+  }
+
+  /* ---- 短语表扫描（静态 + 动态） ---- */
+  function normText(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  var PTAGS = ['title', 'placeholder', 'aria-label', 'alt'];
+  function translText(node) {
+    var raw = node.nodeValue;
+    if (!raw) return;
+    var rec = node.__i18nR;
+    if (rec) {
+      if (lang === 'zh') {
+        if (raw === rec.en) { node.nodeValue = rec.orig; delete node.__i18nR; }
+        else if (raw !== rec.orig) { delete node.__i18nR; }
+        return;
+      }
+      if (raw === rec.en) return;
+      if (raw === rec.orig) { node.nodeValue = rec.en; return; }
+      delete node.__i18nR;
+    }
+    var out = lookup(normText(raw));
+    if (out == null) return;
+    if (lang === 'en') { if (raw !== out) { node.__i18nR = { orig: raw, en: out }; node.nodeValue = out; } }
+  }
+  function translAttrs(el) {
+    if (!el.getAttribute) return;
+    for (var i = 0; i < PTAGS.length; i++) {
+      var a = PTAGS[i], v = el.getAttribute(a);
+      if (v == null || v === '') continue;
+      var rec = el.__i18nA && el.__i18nA[a];
+      if (rec) {
+        if (lang === 'zh') {
+          if (v === rec.en) { el.setAttribute(a, rec.orig); delete el.__i18nA[a]; }
+          else if (v !== rec.orig) { delete el.__i18nA[a]; }
+          continue;
+        }
+        if (v === rec.en) continue;
+        if (v === rec.orig) { el.setAttribute(a, rec.en); continue; }
+        delete el.__i18nA[a];
+      }
+      var out = lookup(normText(v));
+      if (out == null) continue;
+      if (lang === 'en') {
+        if (v !== out) { if (!el.__i18nA) el.__i18nA = {}; el.__i18nA[a] = { orig: v, en: out }; el.setAttribute(a, out); }
+      }
+    }
+  }
+  function scanNode(node) {
+    if (!node) return;
+    if (node.nodeType === 9) node = node.documentElement || node.body;   /* 文档节点 → 转元素 */
+    if (!node) return;
+    if (node.nodeType === 3) { translText(node); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'NOSCRIPT') return;
+    if (node.hasAttribute('data-i18n-skip')) return;
+    translAttrs(node);
+    for (var c = node.firstChild; c; c = c.nextSibling) scanNode(c);
+  }
+  function scan(root) { try { scanNode(root || document.body || document.documentElement); } catch (e) {} }
+  /* 动态内容自动翻译（MutationObserver，逐节点增量，无重扫） */
+  var moOn = false;
+  function auto(root) {
+    if (moOn || typeof MutationObserver === 'undefined') return;
+    var target = root || document.body;
+    if (!target) {   /* head 提前注入时 body 还没解析出来，等 DOM ready */
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { auto(root); });
+      return;
+    }
+    moOn = true;
+    try {
+      var mo = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          try {
+            if (m.type === 'characterData') translText(m.target);
+            else if (m.type === 'attributes') translAttrs(m.target);
+            else if (m.type === 'childList') {
+              for (var j = 0; j < m.addedNodes.length; j++) scanNode(m.addedNodes[j]);
+            }
+          } catch (e) {}
+        }
+      });
+      mo.observe(target, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: PTAGS });
+    } catch (e) {}
+  }
+
+  /* ---- 日期 / 数字 ---- */
+  var MN_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WD_ZH = '日一二三四五六';
+  var WD_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function fmtDate(d, opt) {
+    if (typeof d === 'string') { var a = d.split('-'); d = new Date(+a[0], (+a[1] || 1) - 1, +a[2] || 1); }
+    if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+    opt = opt || {};
+    var s;
+    if (lang === 'zh') {
+      s = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+      if (opt.weekday) s += ' · 星期' + WD_ZH.charAt(d.getDay());
+    } else {
+      s = MN_EN[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+      if (opt.weekday) s += ' · ' + WD_EN[d.getDay()];
+    }
+    return s;
+  }
+  function fmtNum(n) {
+    try { return Number(n).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US'); }
+    catch (e) { return String(n); }
+  }
+
+  /* ---- DOM 标注应用（标注模式；词条缺失时恢复原文 - 保证切回中文能还原） ---- */
+  function apply(root) {
+    root = root || document;
+    try {
+      var i, list, v, el;
+      list = root.querySelectorAll('[data-i18n]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrig == null) el.__i18nOrig = el.textContent;
+        v = tRaw(el.getAttribute('data-i18n'));
+        el.textContent = (v != null) ? v : el.__i18nOrig;
+      }
+      list = root.querySelectorAll('[data-i18n-html]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrigHTML == null) el.__i18nOrigHTML = el.innerHTML;
+        v = tRaw(el.getAttribute('data-i18n-html'));
+        el.innerHTML = (v != null) ? v : el.__i18nOrigHTML;
+      }
+      list = root.querySelectorAll('[data-i18n-title]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrigTitle == null) el.__i18nOrigTitle = el.title;
+        v = tRaw(el.getAttribute('data-i18n-title'));
+        el.title = (v != null) ? v : el.__i18nOrigTitle;
+      }
+      list = root.querySelectorAll('[data-i18n-aria]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrigAria == null) el.__i18nOrigAria = el.getAttribute('aria-label') || '';
+        v = tRaw(el.getAttribute('data-i18n-aria'));
+        el.setAttribute('aria-label', (v != null) ? v : el.__i18nOrigAria);
+      }
+      list = root.querySelectorAll('[data-i18n-ph]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrigPh == null) el.__i18nOrigPh = el.placeholder || '';
+        v = tRaw(el.getAttribute('data-i18n-ph'));
+        el.placeholder = (v != null) ? v : el.__i18nOrigPh;
+      }
+      list = root.querySelectorAll('[data-i18n-alt]');
+      for (i = 0; i < list.length; i++) {
+        el = list[i];
+        if (el.__i18nOrigAlt == null) el.__i18nOrigAlt = el.getAttribute('alt') || '';
+        v = tRaw(el.getAttribute('data-i18n-alt'));
+        el.setAttribute('alt', (v != null) ? v : el.__i18nOrigAlt);
+      }
+      /* 标题（短语表优先，其次 page.title 词条） */
+      if (!bd.__origTitle) bd.__origTitle = document.title;
+      var tv = lookup(normText(bd.__origTitle));
+      if (tv == null) tv = tRaw('page.title');
+      if (tv != null) { document.title = (lang === 'en') ? tv : bd.__origTitle; bd.__titleTouched = true; }
+      else if (bd.__titleTouched) { document.title = bd.__origTitle; }
+      document.documentElement.lang = (lang === 'zh') ? 'zh-CN' : 'en';
+      syncSwitch();
+    } catch (e) {}
+  }
+
+  function applyLang(v) {
+    lang = v;
+    persist(v);
+    apply(document);
+    scan(document);
+    for (var i = 0; i < listeners.length; i++) { try { listeners[i](lang); } catch (e) {} }
+    try {
+      var live = document.getElementById('i18n-live');
+      if (live) live.textContent = (lang === 'zh') ? '已切换到中文' : 'Switched to English';
+    } catch (e) {}
+  }
+  /* 切换转场（仿主页主题转场）：黑幕淡入 → 光晕从切换器扩散 → 幕中换语言 → 揭幕；可打断；尊重 reduced-motion */
+  var tid = 0, stage = null;
+  function ensureStage() {
+    if (stage) return stage;
+    var ov = document.createElement('div'); ov.className = 'i18n-veil';
+    var hl = document.createElement('div'); hl.className = 'i18n-halo';
+    var host = document.body || document.documentElement;
+    host.appendChild(ov); host.appendChild(hl);
+    stage = { ov: ov, hl: hl };
+    return stage;
+  }
+  function set(v) {
+    v = norm(v);
+    if (!v) return;
+    if (v === lang) { apply(document); scan(document); return; }
+    var calm = true;
+    try { calm = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (!calm || !document.body) { applyLang(v); return; }
+    try {
+      var st = ensureStage(), my = ++tid;
+      var x = (window.innerWidth || 360) - 80, y = (window.innerHeight || 640) - 34;
+      try { if (swEl) { var r = swEl.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; } } catch (e) {}
+      st.ov.style.setProperty('--ix', x + 'px'); st.ov.style.setProperty('--iy', y + 'px');
+      st.hl.style.setProperty('--ix', x + 'px'); st.hl.style.setProperty('--iy', y + 'px');
+      st.ov.classList.remove('out'); st.ov.classList.add('on'); st.ov.style.display = 'block';
+      st.hl.classList.remove('go'); void st.hl.offsetWidth; st.hl.classList.add('go');
+      setTimeout(function () {
+        if (my !== tid) return;
+        applyLang(v);
+        st.ov.classList.remove('on'); st.ov.classList.add('out');
+        setTimeout(function () {
+          if (my !== tid) return;
+          st.ov.style.display = 'none'; st.ov.classList.remove('out');
+        }, 520);
+      }, 430);
+    } catch (e) { applyLang(v); }
+  }
+  function onChange(fn) { if (typeof fn === 'function') listeners.push(fn); }
+  function getLang() { return lang; }
+
+  /* ---- 切换入口（右下角胶囊，自动注入） ---- */
+  var SW_CSS = '.i18n-sw{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9992;display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(17,24,39,.74);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1px solid rgba(255,255,255,.26);box-shadow:0 6px 20px rgba(0,0,0,.28);font-family:inherit}' +
+    '.i18n-sw:hover{background:rgba(17,24,39,.86);border-color:rgba(255,255,255,.38)}' +
+    '.i18n-gl{font-size:13px;line-height:1;padding:0 5px 0 8px;opacity:.95;pointer-events:none}' +
+    '.i18n-sw button{border:0;background:transparent;color:rgba(255,255,255,.78);font-size:12px;font-weight:700;letter-spacing:.4px;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .18s ease;line-height:1}' +
+    '.i18n-sw button:hover{color:#fff;background:rgba(255,255,255,.12)}' +
+    '.i18n-sw button:focus-visible{outline:2px solid #7dd3fc;outline-offset:1px}' +
+    '.i18n-sw button.on{background:rgba(255,255,255,.92);color:#1f2937;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
+    '.i18n-sw button:active{transform:translateY(1px)}' +
+    '.i18n-veil{position:fixed;inset:0;z-index:9990;pointer-events:none;display:none;opacity:0;background:#060a16;transition:opacity .42s ease}' +
+    '.i18n-veil.on{opacity:1}' +
+    '.i18n-veil.out{opacity:0;transition:opacity .5s cubic-bezier(.2,.8,.3,1)}' +
+    '.i18n-halo{position:fixed;z-index:9991;left:var(--ix,92%);top:var(--iy,93%);width:14px;height:14px;border-radius:50%;box-sizing:border-box;pointer-events:none;display:none;border:2px solid rgba(198,226,255,.95);box-shadow:0 0 24px 6px rgba(137,194,255,.6),0 0 70px 20px rgba(137,194,255,.3),inset 0 0 20px rgba(198,226,255,.5)}' +
+    '.i18n-halo.go{display:block;animation:i18nHalo .85s cubic-bezier(.16,.7,.3,1) forwards}' +
+    '@keyframes i18nHalo{0%{opacity:0;transform:translate(-50%,-50%) scale(.01)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(58)}}' +
+    '.i18n-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+    '@media (max-width:620px){.i18n-sw{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}.i18n-sw button{padding:5px 9px;font-size:11.5px}}';
+
+  var swEl = null;
+  function buildSwitch() {
+    try {
+      if (!document.body) return;
+      var exist = document.querySelector('.i18n-sw');
+      if (exist) { swEl = exist; syncSwitch(); return; }
+      var st = document.createElement('style');
+      st.textContent = SW_CSS;
+      (document.head || document.documentElement).appendChild(st);
+      var wrap = document.createElement('div');
+      wrap.className = 'i18n-sw';
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', '切换语言 / Switch language');
+      wrap.setAttribute('title', '切换语言 / Switch language');
+      var gl = document.createElement('span');
+      gl.className = 'i18n-gl';
+      gl.textContent = '🌐';
+      gl.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(gl);
+      [['zh', '中文'], ['en', 'English']].forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-lang', p[0]);
+        b.textContent = p[1];
+        b.addEventListener('click', function () { set(p[0]); });
+        wrap.appendChild(b);
+      });
+      var live = document.createElement('span');
+      live.id = 'i18n-live';
+      live.className = 'i18n-sr';
+      live.setAttribute('aria-live', 'polite');
+      wrap.appendChild(live);
+      document.body.appendChild(wrap);
+      swEl = wrap;
+      syncSwitch();
+    } catch (e) {}
+  }
+  function syncSwitch() {
+    try {
+      if (!swEl) return;
+      var bs = swEl.querySelectorAll('button[data-lang]');
+      for (var i = 0; i < bs.length; i++) {
+        var on = bs[i].getAttribute('data-lang') === lang;
+        bs[i].classList.toggle('on', on);
+        bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    } catch (e) {}
+  }
+
+  /* ---- 启动 ---- */
+  lang = detect();
+  function boot() {
+    buildSwitch();
+    apply(document);
+    scan(document);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  return {
+    t: t, tOr: tOr, tr: tr, set: set, apply: apply, scan: scan, auto: auto,
+    phrase: addPhrase, rules: addRules, add: add, lang: getLang, onChange: onChange,
+    fmtDate: fmtDate, fmtNum: fmtNum
+  };
+})();
+
+/* ---- 短语表（中文原文 → English）---- */
+I18N.phrase({"心情日历 · 给每天贴一张猫耳心情 · 星恬": "Mood Calendar · A cat-ear mood for every day · Startian","心情日历": "Mood Calendar","点一天 · 贴一张心情 · 写一段日记 —— 翻一翻就是这个月的样子": "Tap a day · Add a mood · Write a diary entry — flip around to see how your month looks","今天 10 月 4 日": "Today, October 4","写日记 🖊": "Write diary 🖊","2026 年 10 月": "October 2026","回到今天": "Back to today","日": "Sun","一": "Mon","二": "Tue","三": "Wed","四": "Thu","五": "Fri","六": "Sat","2026 年 10 月 4 日 · 星期六": "Saturday, October 4, 2026","今天": "Today","天气": "Weather","心情": "Mood","挑一张心情": "Pick a mood","🧹 清除这天": "🧹 Clear this day","已自动保存 ✓": "Auto-saved ✓","完成": "Done","💾 心情和日记只存在你自己的浏览器里（localStorage），不会上传；换设备可先导出、再导入。": "💾 Moods and diary entries live only in your own browser (localStorage) and are never uploaded; to switch devices, export first and then import.","⤓ 导出备份": "⤓ Export backup","⤒ 导入备份": "⤒ Import backup","🧹 清除这天的心情": "🧹 Clear this day's mood","取消": "Cancel","主页": "Home","上个月": "Previous month","下个月": "Next month","收起": "Collapse","心情表情": "Mood emoji","今天发生了什么？开心的、委屈的、突然想到的……都可以写在这里": "What happened today? Happy, upset, sudden thoughts… you can write it all here","关闭": "Close","返回星恬的小站主页": "Back to Startian's Little Site home","用 43 张猫耳少女表情记录每天的心情，点一个日子就能写下当天日记。": "Record each day's mood with 43 cat-ear girl expressions — tap a date to write that day's diary.","星恬": "Startian","🏆 成就解锁：": "🏆 Achievement unlocked: ","猫耳心情": "Cat-ear Mood","开心雀跃": "Overjoyed","开心": "Happy","快乐": "Cheerful","喜欢": "Like","爱你": "Love you","心生爱慕": "Smitten","期待": "Looking forward","很帅": "Handsome","调皮": "Playful","害羞": "Shy","乖巧": "Well-behaved","好的": "Okay","招手": "Waving","求投喂": "Feed me","贪吃": "Foodie","低落难过": "Feeling down","伤心": "Sad","委屈": "Upset","委屈2": "Upset 2","委屈伤心": "Upset and sad","重伤倒地": "Knocked down","生气炸毛": "Angry and bristling","生气": "Angry","发火": "Mad","狂怒": "Raging","不满": "Displeased","嫌弃": "Disgusted","困倦疲惫": "Weary","想睡觉": "Sleepy","睡觉": "Sleeping","犯困": "Drowsy","犯困2": "Drowsy 2","洗澡": "Bathing","平静呆萌": "Calm and cute","无聊": "Bored","无聊2": "Bored 2","无波动": "Flat","探头": "Peeking","好奇": "Curious","疑惑": "Puzzled","疑问": "Questioning","神秘": "Mysterious","祈祷": "Praying","五味杂陈": "Mixed feelings","震惊": "Shocked","混乱": "Chaotic","紧张": "Nervous","汗颜": "Embarrassed","晴": "Sunny","多云": "Cloudy","阴": "Overcast","小雨": "Light rain","雷雨": "Thunderstorm","雪": "Snow","风": "Windy","雾": "Foggy","本月": "This month","<span>📅 本月 <b>": "<span>📅 This month <b>","</b> 天有记录</span>": "</b> days logged</span>","<span>📖 本月日记 <b>": "<span>📖 Diary this month <b>","</b> 篇</span>": "</b> entries</span>","<span>🔥 连续 <b>": "<span>🔥 Streak <b>","</b> 天</span>": "</b> days</span>","\" alt=\"\"> 最常出现：<b>": "\" alt=\"\"> Most frequent: <b>","<span style=\"color:var(--ink3)\">这个月还空着，点一天记一笔吧</span>": "<span style=\"color:var(--ink3)\">This month is still empty — tap a day to jot one down</span>","· 已记录": "· Logged","继续写 🖊": "Keep writing 🖊","换一个 ↺": "Shuffle ↺","还没到那一天哦～": "That day hasn't come yet~","已保存 🐾": "Saved 🐾","清除": "Clear","的心情、天气和日记吗？": "'s mood, weather and diary?","这天已清空": "This day is cleared","挑一张心情<small>": "Pick a mood<small>","已贴上「": "Applied \"","这天的心情已清除": "This day's mood has been cleared","第一笔心情": "First Mood","心情收藏家": "Mood Collector","一周好心情": "A Week of Good Moods","心情日记-备份-": "Mood Diary Backup-","已导出备份文件 ⤓": "Backup file exported ⤓","导出失败：": "Export failed: ","文件格式不对": "Wrong file format","里面没有心情数据": "No mood data inside","要导入": "Import ","天的记录吗？\\n会「覆盖」当前同一天的记录，确定继续？": " days of records?\\nThis will \"overwrite\" the existing records for the same days. Continue?","已导入": "Imported ","天的记录 ✓": " days of records ✓","导入失败：": "Import failed: ","🐱 心情日记已启动（43 张猫耳表情 · 天气 · 日记 · 本地保存）": "🐱 Mood Diary started (43 cat-ear expressions · weather · diary · saved locally)","📅 本月": "📅 This month","天有记录": " days logged","📖 本月日记": "📖 Diary this month","篇": " entries","🔥 连续": "🔥 Streak","天": " days","最常出现：": "Most frequent: ","这个月还空着，点一天记一笔吧": "This month is still empty — tap a day to jot one down"});
+/* ---- 数字/日期拼接规则 ---- */
+I18N.rules([["^今天 (\\d{1,2}) 月 (\\d{1,2}) 日 · 已记录$", "Today, $1/$2 · logged"], ["^今天 (\\d{1,2}) 月 (\\d{1,2}) 日$", "Today, $1/$2"]]);
+I18N.auto();
+/* ==== i18n-kit v1.2 end ==== */
+</script>
+<style>
+:root{
+  --bg1:#eef8ff; --bg2:#d9edff;
+  --card:#ffffff; --tint:#f4faff;
+  --line:#d5e9fb; --line2:#e3f2fd;
+  --ink:#1f3c5e; --ink2:#54759a; --ink3:#5f7f9e;
+  --accent:#89c2ff; --accent-deep:#2f6fb8;
+  --sh-sm:0 1px 2px rgba(76,116,164,.06), 0 10px 28px rgba(120,160,210,.12);
+  --sh-lg:0 2px 4px rgba(76,116,164,.08), 0 24px 50px rgba(110,155,210,.24);
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+::selection{background:#cfe7fb}
+body{
+  min-height:100vh;
+  background:radial-gradient(1400px 700px at 50% -120px,#fbfdff 0%,var(--bg1) 45%,var(--bg2) 100%);
+  color:var(--ink);
+  font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',system-ui,sans-serif;
+  padding:78px 22px 96px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{width:100%;max-width:820px;margin:0 auto}
+
+.head{text-align:center;margin-bottom:30px}
+.head .eyebrow{font-size:11.5px;letter-spacing:.24em;font-weight:800;color:var(--accent-deep);opacity:.66;margin-bottom:9px}
+.head h1{font-size:clamp(25px,4.4vw,35px);font-weight:800;letter-spacing:.02em}
+.head h1 .dot{color:var(--accent-deep)}
+.head p{margin-top:10px;color:var(--ink2);font-size:14px;line-height:1.85}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;
+  padding:20px 20px 22px;box-shadow:var(--sh-sm);
+}
+.card + .card{margin-top:16px}
+.card h2{
+  font-size:13px;letter-spacing:.12em;font-weight:800;color:var(--ink3);text-transform:uppercase;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.card h2 .n{
+  font-size:11px;background:var(--tint);border:1px solid var(--line2);color:var(--ink3);
+  padding:1px 8px;border-radius:999px;letter-spacing:0;
+}
+
+/* 友链卡片 */
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:680px){ .links{grid-template-columns:1fr} }
+.link{
+  display:flex;gap:12px;align-items:flex-start;
+  border:1px solid var(--line);border-radius:16px;background:var(--tint);
+  padding:13px 14px;text-decoration:none;color:inherit;
+  transition:transform .22s var(--ease),border-color .22s,box-shadow .22s,background .22s;
+}
+.link:hover{transform:translateY(-2px);border-color:var(--accent);background:#fff;box-shadow:var(--sh-sm)}
+.link .ico{
+  flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#cfe7ff,#8fc4f5);color:#1f3c5e;font-size:17px;font-weight:800;
+}
+.link b{display:block;font-size:14.5px;margin-bottom:2px}
+.link span{display:block;font-size:12.5px;color:var(--ink3);line-height:1.6}
+
+/* 空状态 */
+.empty{
+  border:1px dashed var(--line);border-radius:16px;background:var(--tint);
+  padding:22px 18px;text-align:center;color:var(--ink3);font-size:13.5px;line-height:1.9;
+}
+.empty b{color:var(--accent-deep)}
+
+/* 申请说明 */
+.steps{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.steps li{display:flex;gap:10px;font-size:13.5px;color:var(--ink2);line-height:1.75}
+.steps li i{
+  flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:var(--tint);
+  border:1px solid var(--line2);display:grid;place-items:center;
+  font-style:normal;font-size:11px;font-weight:800;color:var(--accent-deep);margin-top:2px;
+}
+.req{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.req span{
+  font-size:12px;font-weight:700;color:var(--ink2);background:var(--tint);
+  border:1px solid var(--line2);border-radius:999px;padding:5px 11px;
+}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;text-decoration:none;
+  border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:800;
+  transition:transform .2s var(--ease),box-shadow .22s,background .22s,color .22s;
+}
+.btn-main{
+  background:linear-gradient(140deg,#8fc9ff,#2f6fb8);color:#fff;
+  box-shadow:0 10px 24px rgba(47,111,184,.28);
+}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(47,111,184,.36)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink2);background:#fff}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent-deep);transform:translateY(-2px)}
+
+.foot{margin-top:26px;text-align:center;font-size:12px;color:var(--ink3);line-height:1.9}
+.foot a{color:var(--accent-deep);text-decoration:none}
+.foot a:hover{text-decoration:underline}
+
+.wb-home{position:fixed;left:14px;bottom:14px;z-index:9990;display:inline-flex;align-items:center;gap:5px;
+  padding:8px 13px 8px 10px;border-radius:999px;text-decoration:none;
+  background:rgba(31,60,94,.62);color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.3px;
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(31,60,94,.2);
+  transition:background .2s,transform .2s,box-shadow .2s}
+.wb-home:hover{background:rgba(31,60,94,.84);transform:translateY(-1px);box-shadow:0 10px 24px rgba(31,60,94,.28)}
+.wb-home svg{width:13px;height:13px;flex:0 0 auto}
+@media (max-width:620px){ .wb-home{left:10px;bottom:10px;padding:7px 11px 7px 9px;font-size:12px} }
+
+#stCredit{position:fixed;right:10px;bottom:46px;z-index:10000;display:inline-flex;align-items:center;gap:5px;
+  font:700 11px/1.6 system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:var(--ink2);
+  background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  border-radius:999px;padding:3px 10px;opacity:.5;transition:opacity .25s ease;pointer-events:auto}
+#stCredit:hover{opacity:.95}
+#stCredit a{color:inherit;text-decoration:none}
+#stCredit i{font-style:normal;opacity:.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="eyebrow">FRIENDS</div>
+    <h1>友情链接<span class="dot">。</span></h1>
+    <p>互联网上最好的东西，大多是一个人一间小屋做出来的<br>如果你也有一间，我们把门牌互换一下</p>
+  </header>
+
+  <section class="card">
+    <h2>友链 <span class="n" id="cnt">0</span></h2>
+    <div id="list" class="links"></div>
+    <div class="empty" id="emptyBox" style="margin-top:12px">
+      这里还空着，<b>第一个位置留给你</b><br>
+      往下看，一分钟就能申请
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>申请友链</h2>
+    <ol class="steps">
+      <li><i>1</i><div>你的站点能正常访问，内容是自己的原创或者认真整理过的东西</div></li>
+      <li><i>2</i><div>把 <b>站点名</b>、<b>地址</b>、<b>一句话介绍</b>（20 字内）发给我</div></li>
+      <li><i>3</i><div>我看到之后会自己去逛一圈，合适就挂上来，一般几天内</div></li>
+    </ol>
+    <div class="req">
+      <span>独立站点 · 个人博客</span>
+      <span>工具或作品集也行</span>
+      <span>不要求回链</span>
+    </div>
+    <div class="btns">
+      <a class="btn btn-main" href="mailto:2433165914@qq.com?subject=%E5%8F%8B%E9%93%BE%E7%94%B3%E8%AF%B7&body=%E7%AB%99%E7%82%B9%E5%90%8D%EF%BC%9A%0A%E5%9C%B0%E5%9D%80%EF%BC%9A%0A%E4%B8%80%E5%8F%A5%E8%AF%9D%EF%BC%9A">发邮件申请</a>
+      <a class="btn btn-ghost" href="https://startian.top/#contact">用留言箱</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>常去的站</h2>
+    <div class="links" id="tools"></div>
+  </section>
+
+  <div class="foot">
+    <div>换门牌这件事，认真但随意 · <a href="https://startian.top/">回主页</a></div>
+  </div>
+</div>
+
+<a class="wb-home" href="https://startian.top/" title="返回星恬的小站主页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>主页</span>
+</a>
+<div id="stCredit" data-credit="startian-mit">
+  <a href="https://startian.top" target="_blank" rel="noopener">星恬的小站</a><i>·</i><a href="https://github.com/Estheria-star/Estheria-star.github.io/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   友情链接 —— 要加友链，只改下面 FRIENDS 数组就行
+   { name: 站点名, url: 地址, desc: 一句话, ico: 一个字或 emoji }
+   ══════════════════════════════════════════════════════════════ */
+var FRIENDS = [
+  /* 例：
+  { name: '某某的小屋', url: 'https://example.com/', desc: '写点代码和猫', ico: '屋' }
+  */
+];
+
+var TOOLS = [
+  { name: 'GitHub · Estheria-star', url: 'https://github.com/Estheria-star', desc: '这个小站的代码都在这儿', ico: '⌥' },
+  { name: 'Cloudflare', url: 'https://www.cloudflare.com/', desc: '全站加速和证书靠它', ico: '☁' },
+  { name: 'MDN Web Docs', url: 'https://developer.mozilla.org/zh-CN/', desc: '查 API 的老地方', ico: 'M' }
+];
+
+(function(){
+  var STAch=(function(){
+   var KEY='st_ach';
+   function readCookie(){var m=document.cookie.match(/(?:^|;\s*)st_ach=([^;]*)/);if(!m)return null;try{return JSON.parse(decodeURIComponent(m[1]))||[]}catch(e){return null}}
+   function writeCookie(list){try{var v=encodeURIComponent(JSON.stringify(list));if(v.length<3800)document.cookie='st_ach='+v+';domain=.startian.top;path=/;max-age=31536000;SameSite=Lax'}catch(e){}}
+   var list=readCookie();
+   if(!list){try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){list=[]}}
+   if(!Array.isArray(list))list=[];
+   function save(){try{localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}writeCookie(list)}
+   function unlock(id,name,ico){
+    if(list.indexOf(id)>=0)return false;
+    list.push(id);save();
+    try{
+     var el=document.createElement('div');
+     el.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);opacity:0;z-index:99999;background:rgba(22,26,48,.94);color:#fff;border:1px solid rgba(140,170,255,.42);border-radius:999px;padding:12px 22px;font:700 13.5px/1.4 system-ui,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,.42);transition:opacity .4s ease,transform .4s cubic-bezier(.2,.85,.3,1.1);pointer-events:none;max-width:86vw';
+     el.textContent='🏆 成就解锁：'+(ico?ico+' ':'')+(name||id);
+     document.body.appendChild(el);
+     requestAnimationFrame(function(){el.style.opacity='1';el.style.transform='translateX(-50%)'});
+     setTimeout(function(){el.style.opacity='0';el.style.transform='translateX(-50%) translateY(16px)';setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)},3200);
+    }catch(e){}
+    return true;
+   }
+   return {has:function(id){return list.indexOf(id)>=0},unlock:unlock};
+  })();
+
+  function mk(o){
+    var a=document.createElement('a');
+    a.className='link';a.href=o.url;a.target='_blank';a.rel='noopener';
+    var ic=document.createElement('div');ic.className='ico';ic.textContent=o.ico||o.name.slice(0,1);
+    var box=document.createElement('div');
+    var b=document.createElement('b');b.textContent=o.name;
+    var sp=document.createElement('span');sp.textContent=o.desc||'';
+    box.appendChild(b);box.appendChild(sp);
+    a.appendChild(ic);a.appendChild(box);
+    return a;
+  }
+
+  var list=document.getElementById('list');
+  var emptyBox=document.getElementById('emptyBox');
+  document.getElementById('cnt').textContent=FRIENDS.length;
+  if(FRIENDS.length){
+    emptyBox.style.display='none';
+    FRIENDS.forEach(function(o){ list.appendChild(mk(o)); });
+  }
+  TOOLS.forEach(function(o){ document.getElementById('tools').appendChild(mk(o)); });
+
+  setTimeout(function(){ try{ STAch.unlock('site.links','门牌交换处','🔗'); }catch(e){} }, 700);
+})();
+</script>
+</body>
+</html>
