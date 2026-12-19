@@ -20,20 +20,20 @@
 <script>document.documentElement.classList.add('js');(function(){try{var p=JSON.parse(localStorage.getItem('startian_theme_v1')||'{}');var m=p.mode||'auto',t=m;if(m==='auto'){var n=new Date(),x=n.getHours()*60+n.getMinutes();var l=((p.lightAt||'07:00')+'').split(':'),d=((p.darkAt||'19:00')+'').split(':');var lm=(+l[0])*60+(+l[1]||0),dm=(+d[0])*60+(+d[1]||0);t=(lm<dm)?((x>=lm&&x<dm)?'light':'dark'):((x>=lm||x<dm)?'light':'dark');var pr=p.autoPair||'classic';if(pr==='dreamy'){t=(t==='light')?'fresh':'purple';}else if(pr==='pink'){t=(t==='light')?'warm':'colorful';}}document.documentElement.setAttribute('data-theme',t);if(t==='custom'){try{var rc=JSON.parse(localStorage.getItem('startian_custom_resolved_v1')||'null');if(rc){for(var ck in rc){if(ck!=='__dark'&&typeof rc[ck]==='string')document.documentElement.style.setProperty(ck,rc[ck]);}}}catch(e){}}var avm={dark:'avatar-dark.jpg',purple:'avatar-purple.jpg',fresh:'avatar-fresh.jpg',warm:'avatar-warm.jpg',colorful:'avatar-colorful.jpg',custom:''};var avp=avm[t]||'';window.__initAvatar=avp||'avatar.png';if(avp){var ln=document.createElement('link');ln.rel='preload';ln.as='image';ln.href=avp;document.head.appendChild(ln);}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>星恬的小站 · 五子棋 几何工坊 宇宙地图 · startian.top</title>
-<meta name="description" content="星恬的个人作品小站：在线五子棋（AI 学习反制）、高中数学几何工坊、宇宙地图、无限星空生成器、生命游戏、函数音乐、错题本等 19 个免费网页小作品，打开即用无需安装。">
+<meta name="description" content="星恬的个人作品小站：在线五子棋（AI 学习反制）、高中数学几何工坊、宇宙地图、无限星空生成器、生命游戏、函数音乐、错题本等 20 个免费网页小作品，打开即用无需安装。">
 <meta name="keywords" content="星恬,startian,五子棋在线,几何工坊,高中数学几何,宇宙地图,无限星空,星空生成器,生命游戏,函数音乐,错题本,配色实验室,心情日历">
 <meta name="author" content="星恬">
 <meta name="theme-color" content="#E6F7FF">
 <link rel="canonical" href="https://startian.top/">
 <meta property="og:site_name" content="星恬的小站">
-<meta property="og:title" content="星恬的小站 · 19 个免费网页小作品">
-<meta property="og:description" content="下棋、画几何、捣鼓 AI 小玩意 —— 五子棋、几何工坊、万物沙盒等 19 个作品，欢迎来逛逛～">
+<meta property="og:title" content="星恬的小站 · 20 个免费网页小作品">
+<meta property="og:description" content="下棋、画几何、捣鼓 AI 小玩意 —— 五子棋、几何工坊、万物沙盒等 20 个作品，欢迎来逛逛～">
 <meta property="og:image" content="https://startian.top/avatar.png">
 <meta property="og:url" content="https://startian.top/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="星恬的小站">
-<meta name="twitter:description" content="五子棋、几何工坊、宇宙地图等 19 个免费网页小作品">
+<meta name="twitter:description" content="五子棋、几何工坊、宇宙地图等 20 个免费网页小作品">
 <meta name="twitter:image" content="https://startian.top/avatar.png">
 <script type="application/ld+json">
 {
@@ -41,7 +41,7 @@
   "@type": "WebSite",
   "name": "星恬的小站",
   "url": "https://startian.top/",
-  "description": "星恬的个人作品小站：五子棋、几何工坊、宇宙地图等 19 个免费网页工具",
+  "description": "星恬的个人作品小站：五子棋、几何工坊、宇宙地图等 20 个免费网页工具",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -2545,7 +2545,7 @@ html{ --ink3:#5f7f9e; --accent-deep:#2f6fb8 }
             <span class="zone-name" data-i18n="zone.fun2.name">整活</span>
             <span class="zone-sub" data-i18n="zone.fun2.sub">没啥用但挺逗 · 会心一笑</span>
           </span>
-          <span class="zone-count" data-i18n="zone.fun2.count">5 个作品</span>
+          <span class="zone-count" data-i18n="zone.fun2.count">6 个作品</span>
           <span class="zone-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </button>
         <div class="zone-body">
@@ -2594,6 +2594,15 @@ html{ --ink3:#5f7f9e; --accent-deep:#2f6fb8 }
           <h3 data-i18n="tile.sigil.title">超位魔法阵</h3>
           <p data-i18n="tile.sigil.desc">一块专门炫技的魔法画布：法阵、领域展开、超位爆发，还有那个——无量空处。六个阶段自动演出，六套配色随手换，符文密度 / 旋转 / 辉光 / 星尘实时可调；点一下鼠标就是一次施法。</p>
           <span class="cta" data-i18n="tile.sigil.cta">去施法 <i>→</i></span>
+        </div>
+      </a>
+      <a class="tile" style="--d:.32s" data-demo="longinus" href="https://startian.top/longinus/">
+        <div class="tile-media"><img src="demos/longinus.jpg" alt="朗基努斯之枪演示" loading="lazy"></div>
+        <div class="tile-body">
+          <span class="ptag" data-i18n="tile.longinus.tag">模组 · 神器</span>
+          <h3 data-i18n="tile.longinus.title">朗基努斯之枪</h3>
+          <p data-i18n="tile.longinus.desc">Minecraft 1.20.1 神器模组：一击必杀、圣域降临、审判永封，被它盯上的东西会被从世界里彻底除名。</p>
+          <span class="cta" data-i18n="tile.longinus.cta">去下载 <i>→</i></span>
         </div>
       </a>
             </div>
@@ -2672,7 +2681,7 @@ html{ --ink3:#5f7f9e; --accent-deep:#2f6fb8 }
     <div class="ach-cross reveal collapsed" style="--d:.16s" id="achCard">
       <div class="acx-head" id="acxHead" role="button" tabindex="0" aria-expanded="false" aria-controls="acxBody" title="点击展开 / 收起成就柜" data-i18n-title="ach.cabTitle">
         <span class="acx-title" data-i18n="ach.cab">跨站成就柜</span>
-        <span class="acx-prog"><span data-i18n="ach.litLabel">已点亮</span> <b id="achLit">0</b> / <span id="achTotal">92</span></span>
+        <span class="acx-prog"><span data-i18n="ach.litLabel">已点亮</span> <b id="achLit">0</b> / <span id="achTotal">93</span></span>
         <span class="acx-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
       </div>
       <div class="acx-body" id="acxBody">
@@ -3281,7 +3290,7 @@ var __I18N_EN = {
  "zone.tool.count": "7 works",
  "zone.fun2.name": "Just for Fun",
  "zone.fun2.sub": "Useless but funny",
- "zone.fun2.count": "5 works",
+ "zone.fun2.count": "6 works",
  "zone.secret.name": "Secret",
  "zone.secret.sub": "For those who explored everything",
  "tile.wuziqi.tag": "Game · AI",
@@ -3332,6 +3341,10 @@ var __I18N_EN = {
  "tile.mood.title": "Mood Calendar",
  "tile.mood.desc": "43 cat-ear stickers to tag each day — tap a date to write a little diary (weather, mood, text). Everything stays in your browser, exportable.",
  "tile.mood.cta": "Paw a mood",
+ "tile.longinus.tag": "Mod · artifact",
+ "tile.longinus.title": "Lance of Longinus",
+ "tile.longinus.desc": "A Minecraft 1.20.1 artifact mod: one-hit execution, the Sanctuary descending, permanent judgment — whatever it marks is struck from the world.",
+ "tile.longinus.cta": "Download",
  "tile.juece.tag": "Choice · random",
  "tile.juece.title": "Small Decision",
  "tile.juece.desc": "A wheel for the indecisive: type your options one per line, give it a spin and take the answer. Exclude already-picked options, copy the result. Stays in your browser, works offline.",
@@ -3797,6 +3810,11 @@ I18N.auto();
       img: 'demos/juece.jpg',
       title: '小决策',
       desc: '选择困难症专用的转盘：选项一行一个自己写，最多 24 个，点一下就开始转，停下来就是答案。可以开「抽过的不再出现」，把一件件事挨个决定完；结果一键复制发给别人。数据只存在浏览器本地，可离线使用。'
+    },
+    longinus: {
+      img: 'demos/longinus.jpg',
+      title: '朗基努斯之枪 · 模组官网',
+      desc: 'Minecraft 1.20.1 / Forge 47 的神器模组官网：一击必杀、圣域降临、审判与永封、命运之矛锻造、持枪者庇护，另外还有一大堆实用能力（时停、闪现、连锁挖矿、磁吸……）。页面里直接下载混淆版 jar，附 sha256 校验。'
     },
   };
   var dock = document.getElementById('demoDock');
@@ -4560,7 +4578,7 @@ var ACH_DEFS = [
   { id: 'juece.nodup', ico: '🚫', name: '永不重复', desc: '开启「抽过的不再出现」' },
   { id: 'juece.edit', ico: '✏️', name: '自己定规矩', desc: '改过转盘选项' },
   { id: 'site.links', ico: '🔗', name: '门牌交换处', desc: '到访友情链接页' },
-
+  { id: 'site.longinus', ico: '🔱', name: '圣枪持有者', desc: '到访朗基努斯之枪' },
 ];
 function renderAch() {
   var grid = document.getElementById('achGrid');
