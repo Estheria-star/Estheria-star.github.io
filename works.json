@@ -1,7 +1,7 @@
 {
   "_comment": "星恬的小站 · 全站唯一作品数据源。改动这里，然后运行 python sync_works.py 同步到首页/README/sitemap。zone 必须和首页卡片实际所在分区一致",
-  "updated": "2026-12-12",
-  "achievements": 92,
+  "updated": "2026-12-19",
+  "achievements": 93,
   "extra_pages": [
     "https://startian.top/links/"
   ],
@@ -171,6 +171,14 @@
       "zone": "fun2",
       "emoji": "🔮",
       "desc": "六阶段式展开，最后来一发无量空处"
+    },
+    {
+      "id": "longinus",
+      "name": "朗基努斯之枪",
+      "url": "https://startian.top/longinus/",
+      "zone": "fun2",
+      "emoji": "🔱",
+      "desc": "Minecraft 1.20.1 神器模组：一击必杀、圣域降临、审判永封"
     }
   ]
 }
