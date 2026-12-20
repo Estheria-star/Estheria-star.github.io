@@ -27,7 +27,7 @@
 | 🎯 小决策 | [startian.top/juece/](https://startian.top/juece/) | 选择困难症转盘：选项自己写，抽过不重复，结果可复制 |
 | 💣 扫雷 | [startian.top/saolei/](https://startian.top/saolei/) | 自定义档位 + 种子分享 + 魔法特效 |
 | 🔮 超位魔法阵 | [startian.top/sigil/](https://startian.top/sigil/) | 六阶段展开的魔法阵，最后来一发无量空处 |
-| 🔱 朗基努斯之枪 | [startian.top/longinus/](https://startian.top/longinus/) | Minecraft 1.20.1 神器模组官网：一击必杀 / 圣域 / 审判永封（混淆版下载） |
+| 🔱 朗基努斯之枪 | [startian.top/longinus/](https://startian.top/longinus/) | Minecraft 1.20.1 神器模组官网：一击必杀 / 圣域 / 审判永封（v2.2.2 下载） |
 
 > 另外还有**两个隐藏站点**（地址需要自己找）——去主页连点头像试试看。
 >
